@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+---
+
+## [2.1.4] - 2026-12-27
+
 ### Fixed
 - A price quoted in a minor unit is converted to the major currency the ledger
   asks for: `price: "GBP:yahoo/VOD.L"` records 1.27 GBP for Yahoo's 127 pence,
@@ -14,6 +18,10 @@
 - A date at least 7 days old is settled: its cache entries never expire, and a
   fetch error on it, repeated on 2 separate days, is cached as a skip. A single
   error is still never cached as a skip (#4)
+
+### Security
+- The lock file moves to patched releases of certifi, urllib3, requests, curl_cffi,
+  idna, pytest and Pygments; the published package does not pin them
 
 ---
 
