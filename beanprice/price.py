@@ -70,7 +70,8 @@ class DatedPrice(NamedTuple):
 DEFAULT_PACKAGE = "beanprice.sources"
 
 
-# Minor-unit quote codes, as sources spell them -> (major currency, units in one major unit).
+# Minor-unit quote codes, as sources spell them, with the major currency and how many
+# units make one of it.
 _MINOR_UNITS = {
     "GBp": ("GBP", 100),
     "GBX": ("GBP", 100),
