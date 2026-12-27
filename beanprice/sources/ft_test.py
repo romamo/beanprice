@@ -48,6 +48,25 @@ class TestFTSource(unittest.TestCase):
 
     @mock.patch("beanprice.sources.ft.get_url")
     @mock.patch("beanprice.sources.ft.post_json")
+    def test_quote_currency_from_tearsheet(self, mock_post, mock_get):
+        mock_get.return_value = 'var xid = "123456"; <span>Price (GBX)</span>'
+        mock_post.return_value = """
+        {
+            "Dates": ["2025-12-29T00:00:00"],
+            "Elements": [{
+                "Type": "price",
+                "ComponentSeries": [{"Type": "Close", "Values": [127.05]}]
+            }]
+        }
+        """
+        time = datetime.datetime(2025, 12, 30, tzinfo=datetime.timezone.utc)
+
+        self.assertEqual("GBX", self.source.get_latest_price("VOD:LSE").quote_currency)
+        historical = self.source.get_historical_price("VOD:LSE", time)
+        self.assertEqual("GBX", historical.quote_currency)
+
+    @mock.patch("beanprice.sources.ft.get_url")
+    @mock.patch("beanprice.sources.ft.post_json")
     def test_get_historical_price_naive(self, mock_post, mock_get):
         """Test get_historical_price with a naive datetime."""
         mock_get.return_value = 'var xid = "123456";'
