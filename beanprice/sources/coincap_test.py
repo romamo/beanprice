@@ -12,7 +12,7 @@ from beanprice.sources import coincap
 
 timezone = tz.gettz("Europe/Amsterdam")
 
-response_assets_bitcoin_historical = {
+RESPONSE_ASSETS_BITCOIN_HISTORICAL = {
     "data": [
         {
             "priceUsd": "32263.2648195597839546",
@@ -115,7 +115,7 @@ class Source(unittest.TestCase):
             self.assertEqual("USD", srcprice.quote_currency)
 
     def test_get_historical_price(self):
-        with response(content=response_assets_bitcoin_historical):
+        with response(content=RESPONSE_ASSETS_BITCOIN_HISTORICAL):
             srcprice = coincap.Source().get_historical_price(
                 "bitcoin", datetime.datetime(2021, 1, 6).replace(tzinfo=timezone)
             )

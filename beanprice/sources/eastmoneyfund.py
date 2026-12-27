@@ -40,7 +40,7 @@ class EastMoneyFundError(ValueError):
     "An error from the EastMoneyFund API."
 
 
-UnsupportTickerError = EastMoneyFundError("header not match, dont support this ticker type")
+UnsupportTickerError = EastMoneyFundError("header not match, dont support this ticker type")  # pylint: disable=invalid-name
 
 
 def parse_page(page):

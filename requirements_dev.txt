@@ -1,4 +1,4 @@
 -r requirements.txt
-pylint==3.3.3
-pytest==8.3.5
+pylint==4.0.9
+pytest==9.0.3
 mypy==1.14.1

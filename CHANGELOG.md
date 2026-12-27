@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+- Python 3.10 or newer is required. Python 3.9 is past its end of life, and
+  urllib3, requests and curl_cffi have no patched release for it
+
 ---
 
 ## [2.1.4] - 2026-12-27
