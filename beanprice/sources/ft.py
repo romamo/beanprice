@@ -67,7 +67,9 @@ class Source(source.Source):
     """Financial Times price extractor."""
 
     def __init__(self):
-        self._xid_cache = {}
+        self._xid_cache: Dict[str, str] = {}
+        # The currency each ticker's tearsheet states, None where it states none
+        self._currency_cache: Dict[str, Optional[str]] = {}
 
     def _get_xid(self, ticker: str) -> str:
         """Get the internal FT ID (xid) for a ticker."""
@@ -85,6 +87,10 @@ class Source(source.Source):
         match = re.search(pattern, content)
         if not match:
             raise FTError(f"Could not determine internal FT ID for ticker {ticker}")
+
+        # E.g. "Price (GBX)" for a London line quoted in pence
+        currency = re.search(r"Price \(([A-Z]{3})\)", content)
+        self._currency_cache[ticker] = currency.group(1) if currency else None
 
         xid = match.group(1)
         self._xid_cache[ticker] = xid
@@ -150,7 +156,9 @@ class Source(source.Source):
                 return None
 
             latest = history[-1]
-            return source.SourcePrice(latest["price"], latest["time"], None)
+            return source.SourcePrice(
+                latest["price"], latest["time"], self._currency_cache.get(ticker)
+            )
         except FTError as error:
             raise FTError("%s (ticker: %s)" % (error, ticker)) from error
         except Exception as exc:
@@ -186,7 +194,11 @@ class Source(source.Source):
             if best_match:
                 # Check if it's within a reasonable range (e.g. 7 days as in ft.py base)
                 if (time - best_match["time"]).days <= 7:
-                    return source.SourcePrice(best_match["price"], best_match["time"], None)
+                    return source.SourcePrice(
+                        best_match["price"],
+                        best_match["time"],
+                        self._currency_cache.get(ticker),
+                    )
 
             return None
         except FTError as error:

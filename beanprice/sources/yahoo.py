@@ -67,9 +67,7 @@ _MARKETS = {
 
 def parse_currency(result: Dict[str, Any]) -> Optional[str]:
     """Infer the currency from the result."""
-    if "market" not in result:
-        return None
-    return _MARKETS.get(result["market"], None)
+    return result.get("currency") or _MARKETS.get(result.get("market", ""))
 
 
 _DEFAULT_PARAMS = {
@@ -166,7 +164,7 @@ class Source(source.Source):
         """See contract in beanprice.source.Source."""
 
         url = "https://query1.finance.yahoo.com/v7/finance/quote"
-        fields = ["symbol", "regularMarketPrice", "regularMarketTime"]
+        fields = ["symbol", "regularMarketPrice", "regularMarketTime", "currency"]
         payload = {
             "symbols": ticker,
             "fields": ",".join(fields),

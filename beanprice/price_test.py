@@ -509,6 +509,52 @@ class TestInverted(unittest.TestCase):
         self.assertEqual("USD:yahoo/USDJPY", entry.meta["__source__"])
 
 
+class TestMinorUnits(unittest.TestCase):
+    def fetch(self, source_quote, quote, invert=False):
+        srcprice = SourcePrice(
+            Decimal("127.05"),
+            datetime.datetime(2026, 12, 22, 16, 0, 0, tzinfo=tz.tzlocal()),
+            source_quote,
+        )
+        sources = [price.PriceSource(yahoo, "VOD.L", invert)]
+        dprice = price.DatedPrice("VOD", quote, datetime.date(2026, 12, 22), sources)
+        with mock.patch("beanprice.price.fetch_cached_price", return_value=srcprice):
+            entry = price.fetch_price(dprice)
+        return entry.amount.number, entry.amount.currency
+
+    def test_minor_unit_converted_to_the_major_currency_asked_for(self):
+        for source_quote, quote in [
+            ("GBp", "GBP"),
+            ("GBX", "GBP"),
+            ("ZAc", "ZAR"),
+            ("ILA", "ILS"),
+        ]:
+            with self.subTest(source_quote):
+                self.assertEqual(
+                    (Decimal("1.2705"), quote), self.fetch(source_quote, quote)
+                )
+
+    def test_unconverted(self):
+        for source_quote, quote in [
+            ("GBp", "GBX"),  # Pence asked for
+            ("GBP", "GBP"),
+            (None, "GBP"),  # The source states no currency
+            ("GBp", "USD"),  # Not the pence's own currency
+        ]:
+            with self.subTest((source_quote, quote)):
+                self.assertEqual(
+                    (Decimal("127.05"), quote), self.fetch(source_quote, quote)
+                )
+
+    def test_no_currency_asked_for(self):
+        self.assertEqual((Decimal("1.2705"), "GBP"), self.fetch("GBp", None))
+        self.assertEqual((Decimal("127.05"), "USD"), self.fetch("USD", None))
+
+    def test_converted_before_inversion(self):
+        number, _ = self.fetch("GBp", "GBP", invert=True)
+        self.assertEqual(1 / Decimal("1.2705"), number)
+
+
 class TestImportSource(unittest.TestCase):
     def test_import_source_valid(self):
         for name in "oanda", "yahoo":

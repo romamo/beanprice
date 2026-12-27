@@ -3,6 +3,11 @@
 ## Unreleased
 
 ### Fixed
+- A price quoted in a minor unit is converted to the major currency the ledger
+  asks for: `price: "GBP:yahoo/VOD.L"` records 1.27 GBP for Yahoo's 127 pence,
+  where it recorded 127 GBP. This covers `GBp`/`GBX`, `ZAc`/`ZAC` and `ILA`, on
+  Yahoo and FT, which now report the currency they quote in. `GBX:` still
+  records pence
 - `--update-fill-gaps` no longer refetches past dates a source has no price for.
   `is_price_cache_skip` keyed the cache by the source module while fetches key it
   by the Source instance, so it never matched; both now use the module name

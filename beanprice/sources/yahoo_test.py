@@ -66,6 +66,13 @@ class YahooFinancePriceFetcher(unittest.TestCase):
             with date_utils.intimezone(tzname):
                 self._test_get_latest_price()
 
+    def test_parse_currency(self):
+        self.assertEqual(
+            "GBp", yahoo.parse_currency({"market": "gb_market", "currency": "GBp"})
+        )
+        self.assertEqual("CAD", yahoo.parse_currency({"market": "ca_market"}))
+        self.assertIsNone(yahoo.parse_currency({}))
+
     def _test_get_historical_price(self):
         response = MockResponse(
             textwrap.dedent("""

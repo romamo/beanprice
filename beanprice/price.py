@@ -17,6 +17,7 @@ import sys
 import logging
 import threading
 from concurrent import futures
+from decimal import Decimal
 from typing import Any, Dict, List, Optional, NamedTuple, Tuple
 import diskcache
 
@@ -68,6 +69,15 @@ class DatedPrice(NamedTuple):
 # The Python package where the default sources are found.
 DEFAULT_PACKAGE = "beanprice.sources"
 
+
+# Minor-unit quote codes, as sources spell them -> (major currency, units in one major unit).
+_MINOR_UNITS = {
+    "GBp": ("GBP", 100),
+    "GBX": ("GBP", 100),
+    "ZAc": ("ZAR", 100),
+    "ZAC": ("ZAR", 100),
+    "ILA": ("ILS", 100),
+}
 
 # Stand-in currency name for unknown currencies.
 UNKNOWN_CURRENCY = "?"
@@ -732,6 +742,29 @@ def mark_price_cache_skip(dprice: DatedPrice):
         )
 
 
+def to_quote_unit(
+    price: Decimal, source_quote: Optional[str], quote: Optional[str]
+) -> Tuple[Decimal, Optional[str]]:
+    """Express a source's price in the quote currency asked for.
+
+    Sources quote some markets in a minor unit, such as pence on the London Stock
+    Exchange, while the ledger holds the major currency.
+
+    Args:
+      price: A Decimal, the price as the source gives it.
+      source_quote: A string, the currency the source states, or None if unknown.
+      quote: A string, the currency asked for, or None for the source's own.
+    Returns:
+      A pair of the price and its currency. The price is only converted from a
+      minor unit to its major currency; otherwise the currency asked for is
+      trusted over the one the source states.
+    """
+    major, factor = _MINOR_UNITS.get(source_quote or "", (source_quote, 1))
+    if quote is None or (factor != 1 and quote == major):
+        return price / factor, major
+    return price, quote
+
+
 def fetch_price(
     dprice: DatedPrice, swap_inverted: bool = False, output_source: bool = False
 ) -> Optional[data.Price]:
@@ -768,8 +801,7 @@ def fetch_price(
         return None
 
     base = dprice.base
-    quote = dprice.quote or srcprice.quote_currency
-    price = srcprice.price
+    price, quote = to_quote_unit(srcprice.price, srcprice.quote_currency, dprice.quote)
 
     # Capture the original quote currency for source reconstruction.
     orig_quote = quote
